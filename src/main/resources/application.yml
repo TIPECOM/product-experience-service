@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: product-experience-service
+
+downstream:
+  catalog:
+    url: ${CATALOG_SERVICE_URL:http://localhost:8081}
+  inventory:
+    url: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+  review:
+    url: ${REVIEW_SERVICE_URL:http://localhost:8083}
+
+  # WebFlux codec
+  codec:
+    max-in-memory-size: 512KB
+
+  # Redis
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 2000ms
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 5
+          max-wait: 1000ms
+
+  # GraphQL
+  graphql:
+    path: /graphql
+    graphiql:
+      enabled: ${GRAPHIQL_ENABLED:true}
+      path: /graphiql
+    websocket:
+      path: /graphql
+    schema:
+      printer:
+        enabled: true
+
+# Cache (L1 Caffeine)
+cache:
+  product:
+    l1:
+      maximum-size: 1000
+      expire-after-write-seconds: 300       # 5 min
+    l2:
+      ttl: 30m
+      key-prefix: "pes:product:"
+
+# Actuator / Observability
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,caches,loggers
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+    caches:
+      enabled: true
+  health:
+    redis:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+# Server
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  netty:
+    connection-timeout: 5s
+    idle-timeout: 15s
+
+spring.lifecycle:
+  timeout-per-shutdown-phase: 30s
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.retailstore.productexperience: DEBUG
+    org.springframework.graphql: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
+
+# App info exposed via /actuator/info
+info:
+  app:
+    name: ${spring.application.name}
+    version: "@project.version@"
+    description: Retail Store Product Experience Service

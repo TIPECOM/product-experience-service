@@ -1,0 +1,55 @@
+type Query {
+    product(id: ID!): Product
+    products(
+        categoryId: String
+        minPrice:   Float
+        maxPrice:   Float
+        active:     Boolean
+        page:       Int
+        size:       Int
+    ): ProductPage
+    productsByCategory(categoryId: ID!): [Product]
+    searchProducts(query: String!): [Product]
+}
+
+type Mutation {
+    createProduct(input: ProductInput!):             Product!
+    updateProduct(id: ID!, input: ProductUpdateInput!): Product!
+    deleteProduct(id: ID!):                          Boolean!
+}
+
+type Product {
+    id:            ID!
+    sku:           String!
+    name:          String!
+    price:         Float!
+    categoryId:    String
+    active:        Boolean!
+    createdAt:     String
+    stockQuantity: Int     # from inventory-service; null on list views
+    averageRating: Float   # from review-service;    null on list views
+}
+
+type ProductPage {
+    content:       [Product]
+    page:          Int!
+    size:          Int!
+    totalElements: Int!
+    totalPages:    Int!
+    first:         Boolean!
+    last:          Boolean!
+}
+
+input ProductInput {
+    sku:        String!
+    name:       String!
+    price:      Float!
+    categoryId: String
+    active:     Boolean
+}
+
+input ProductUpdateInput {
+    name:   String
+    price:  Float
+    active: Boolean
+}
